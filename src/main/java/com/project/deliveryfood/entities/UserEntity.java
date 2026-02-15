@@ -1,6 +1,7 @@
 package com.project.deliveryfood.entities;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.project.deliveryfood.dto.UserRequest;
 import com.project.deliveryfood.enums.Role;
 import com.project.deliveryfood.enums.UserStatus;
@@ -61,13 +62,8 @@ public class UserEntity {
     private UserStatus status;
 
 
-
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    List<UserEntity> snapshots = new ArrayList<>();
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "parent_id")
-    private UserEntity parent;
+    List<UserSnapshotEntity> snapshots = new ArrayList<>();
 
 
     @PrePersist
@@ -88,7 +84,7 @@ public class UserEntity {
 
 
     @Builder
-    public UserEntity(long version, UUID uuid, Instant createdAt, Instant updatedAt, String email, String username, String avatar, String password, Role role, UserStatus status, BigDecimal balance, UserEntity parent) {
+    public UserEntity(long version, UUID uuid, Instant createdAt, Instant updatedAt, String email, String username, String avatar, String password, Role role, UserStatus status, BigDecimal balance) {
         this.version = version;
         this.uuid = uuid;
         this.createdAt = createdAt;
@@ -100,13 +96,11 @@ public class UserEntity {
         this.role = role;
         this.status = status;
         this.balance = balance;
-        this.parent = parent;
     }
 
-    public UserEntity snapshot() {
-        return UserEntity.builder()
+    public UserSnapshotEntity snapshot() {
+        return UserSnapshotEntity.builder()
                 .version(this.version)
-                .uuid(this.uuid)
                 .updatedAt(updatedAt)
                 .email(email)
                 .username(username)
@@ -115,11 +109,10 @@ public class UserEntity {
                 .role(role)
                 .status(status)
                 .balance(balance)
-                .parent(this)
                 .build();
     }
 
-    public void addSnapshot(UserEntity snapshot) {
+    public void addSnapshot(UserSnapshotEntity snapshot) {
         this.getSnapshots().add(snapshot);
         snapshot.setParent(this);
     }

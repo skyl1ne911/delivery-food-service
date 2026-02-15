@@ -1,4 +1,4 @@
-package com.project.deliveryfood.DTO;
+package com.project.deliveryfood.dto;
 
 
 import lombok.Data;

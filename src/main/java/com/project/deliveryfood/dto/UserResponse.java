@@ -1,16 +1,12 @@
-package com.project.deliveryfood.DTO;
+package com.project.deliveryfood.dto;
 
 
 import com.project.deliveryfood.enums.Role;
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import lombok.Builder;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.UUID;
 
 
 @Data
@@ -23,10 +19,10 @@ public class UserResponse {
     private String avatar;
 
     private Role role;
-    private int balance;
+    private BigDecimal balance;
 
     @Builder
-    public UserResponse(Instant registered, Instant updated, String email, String username, String avatar, Role role, int balance) {
+    public UserResponse(Instant registered, Instant updated, String email, String username, String avatar, Role role, BigDecimal balance) {
         this.registered = registered;
         this.updated = updated;
         this.email = email;

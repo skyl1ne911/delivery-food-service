@@ -1,8 +1,8 @@
 package com.project.deliveryfood.mapper;
 
 
-import com.project.deliveryfood.DTO.UserResponse;
-import com.project.deliveryfood.user.UserEntity;
+import com.project.deliveryfood.dto.UserResponse;
+import com.project.deliveryfood.entities.UserEntity;
 
 public class UserMapper {
 

@@ -1,15 +1,16 @@
 package com.project.deliveryfood.services;
 
 
-import com.project.deliveryfood.DTO.UserRegister;
-import com.project.deliveryfood.DTO.UserResponse;
-import com.project.deliveryfood.DTO.UserSnapshot;
-import com.project.deliveryfood.DTO.UserUpdate;
+import com.project.deliveryfood.dto.UserRegister;
+import com.project.deliveryfood.dto.UserResponse;
+import com.project.deliveryfood.dto.UserRequest;
+import com.project.deliveryfood.entities.UserSnapshotEntity;
+import com.project.deliveryfood.enums.UserStatus;
 import com.project.deliveryfood.mapper.UserMapper;
 import com.project.deliveryfood.repository.UserRepository;
+import com.project.deliveryfood.entities.UserEntity;
 import com.project.deliveryfood.repository.UserSnapshotRepository;
-import com.project.deliveryfood.user.UserEntity;
-import jakarta.persistence.EntityExistsException;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,11 +27,9 @@ public class UserService {
     private UserRepository userRepository;
 
     @Autowired
-    private UserSnapshotRepository snapshotRepository;
+    private UserSnapshotRepository userSnapshotRepository;
 
-    public String signup(UserRegister userReg) {
-        if (userRepository.existsByEmail(userReg.getEmail())) throw new EntityExistsException("User Already registered");
-
+    public String create(UserRegister userReg) {
         UserEntity user = UserEntity.builder()
                 .email(userReg.getEmail())
                 .username(userReg.getUsername())
@@ -41,7 +40,7 @@ public class UserService {
     }
 
     public Optional<UserResponse> findByUUID(UUID id) {
-        return userRepository.findByUUID(id).map(user ->
+        return userRepository.findByUuid(id).map(user ->
                 UserResponse.builder()
                         .role(user.getRole())
                         .avatar(user.getAvatar())
@@ -54,33 +53,29 @@ public class UserService {
     }
 
 
-    public Optional<UserResponse> delete(UUID uuid) {
-        return userRepository.findByUUID(uuid).map(u -> {
-            UserSnapshot userSnapshot = u.snapshot();
-            u.getUserSnapshots().add(userSnapshot);
 
-            u.setStatus(false);
-            return UserMapper.toResponse(userRepository.save(u));
-        });
+    @Transactional
+    public void deleteUser(UUID uuid) {
+        UserEntity user = userRepository.findByUuid(uuid)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        user.addSnapshot(user.snapshot());
+        user.setStatus(UserStatus.INACTIVE);
     }
 
     @Transactional
-    public UserEntity save(String id, UserUpdate userUpdate) {
-        UUID uuid = UUID.fromString(id);
-        UserEntity user = userRepository.findByUUID(uuid).get();
-        UserSnapshot us = user.snapshot();
+    public void update(UUID id, UserRequest userRequest) {
+        UserEntity user = userRepository.findByUuid(id)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
-        user.setAvatar(userUpdate.getAvatar());
-        user.setEmail(userUpdate.getEmail());
-        user.setPassword(userUpdate.getPassword());
-        user.setUsername(userUpdate.getUsername());
-        user.setRole(userUpdate.getRole());
+        UserSnapshotEntity snapshot = user.snapshot();
+        user.update(userRequest);
+        user.addSnapshot(snapshot);
 
-        user.getUserSnapshots().add(us);
 
-        UserEntity savedUser = userRepository.save(user);
+        userSnapshotRepository.save(snapshot);
+
         log.info("A Snapshot is made");
         log.info("A User saved");
-        return savedUser;
     }
 }

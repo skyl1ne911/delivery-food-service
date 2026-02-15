@@ -1,16 +1,15 @@
 package com.project.deliveryfood.controller;
 
 
-import com.project.deliveryfood.DTO.UserRegister;
-import com.project.deliveryfood.DTO.UserResponse;
-import com.project.deliveryfood.DTO.UserSnapshot;
-import com.project.deliveryfood.DTO.UserUpdate;
+import com.project.deliveryfood.dto.UserRegister;
+import com.project.deliveryfood.dto.UserResponse;
+import com.project.deliveryfood.dto.UserRequest;
+import com.project.deliveryfood.entities.UserSnapshotEntity;
 import com.project.deliveryfood.enums.Role;
 import com.project.deliveryfood.mapper.UserMapper;
-import com.project.deliveryfood.repository.UserSnapshotRepository;
 import com.project.deliveryfood.services.UserService;
 import com.project.deliveryfood.repository.UserRepository;
-import com.project.deliveryfood.user.UserEntity;
+import com.project.deliveryfood.entities.UserEntity;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -36,56 +35,53 @@ public class UserController {
     @Autowired
     private UserRepository userRepository;
 
-    @Autowired
-    private UserSnapshotRepository userSnapshotRepository;
 
-    @Operation(tags = "user")
     @ApiResponse(responseCode = "201", description = "User successfully registered",
             content = {@Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = String.class))}
     )
-    @PostMapping(value = "/reg", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> registration(@RequestBody UserRegister userRegister) {
-        return ResponseEntity.status(201).body(userService.signup(userRegister));
+    @PostMapping(value = "/create", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> create(@RequestBody UserRegister userRegister) {
+        return ResponseEntity.status(201).body(userService.create(userRegister));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> getUser(@PathVariable String id) {
-        UUID uuid = UUID.fromString(id);
-        return userService.findByUUID(uuid).map(u -> ResponseEntity.ok().body(u))
+    public ResponseEntity<UserResponse> getUser(@PathVariable UUID id) {
+        return userService.findByUUID(id).map(u -> ResponseEntity.ok().body(u))
                 .orElseGet(() -> ResponseEntity.badRequest().body(null));
     }
 
-    @PutMapping("/update/{id}")
-    public ResponseEntity<UserResponse> update(@PathVariable String id, @RequestBody UserUpdate userUpdate) {
-        return ResponseEntity.ok().body(UserMapper.toResponse(userService.save(id, userUpdate)));
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> update(@PathVariable UUID id, @RequestBody UserRequest userRequest) {
+        userService.update(id, userRequest);
+        return ResponseEntity.status(204).build();
     }
 
-    @DeleteMapping("/del/{id}")
-    public ResponseEntity<UserResponse> delete(@PathVariable String id) {
-        UUID uuid = UUID.fromString(id);
-        return ResponseEntity.status(204).body(userService.delete(uuid).orElseThrow());
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        userService.deleteUser(id);
+        return ResponseEntity.status(204).build();
     }
 
 
-    @GetMapping("/get-all")
+    @GetMapping("/")
     public List<UserEntity> getAll() {
-        return StreamSupport.stream(userRepository.findAll().spliterator(), false).toList();
+        return userRepository.findAll().stream().toList();
     }
 
-    @GetMapping("/get-sp/{id}")
-    public List<UserSnapshot> getSnapshots(@PathVariable String id) {
-        UUID uuid = UUID.fromString(id);
-        return userRepository.findByUUID(uuid).map(UserEntity::getUserSnapshots).orElse(null);
+    @GetMapping("/snapshot/{id}")
+    public List<UserSnapshotEntity> getSnapshots(@PathVariable UUID id) {
+        return userRepository.findByUuid(id).map(UserEntity::getSnapshots).orElse(null);
     }
 
-    @GetMapping("/get-all-snap")
-    public List<UserSnapshot> getAllSnap() {
-        return StreamSupport.stream(userSnapshotRepository.findAll().spliterator(), false).toList();
+    @GetMapping("/snapshots/{id}")
+    public List<UserSnapshotEntity> getAllSnap(@PathVariable UUID id) {
+        return userRepository.findByUuidAllSnapshots(id).map(UserEntity::getSnapshots)
+                .orElse(null);
     }
 
-    @GetMapping(value = "/get-by-role", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+    @GetMapping("/filter-role")
     public List<UserResponse> getAllByRole(@RequestParam Role role) {
-        return userRepository.filterByRole(role).stream().map(UserMapper::toResponse).toList();
+        return userRepository.findAllByRole(role).stream().map(UserMapper::toResponse).toList();
     }
 }
