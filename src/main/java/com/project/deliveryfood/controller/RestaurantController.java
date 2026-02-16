@@ -45,8 +45,8 @@ public class RestaurantController {
             @ApiResponse(responseCode = "400", description = "Invalid Data", content = @Content(schema = @Schema(implementation = IllegalArgumentException.class)))
     })
     @PostMapping("/create")
-    public ResponseEntity<RestaurantResponse> create(@RequestBody RestaurantRequest restaurantRequest) {
-        return ResponseEntity.status(201).body(RestaurantMapper.toResponse(restaurantService.create(restaurantRequest)));
+    public ResponseEntity<UUID> create(@RequestBody RestaurantRequest restaurantRequest) {
+        return ResponseEntity.status(201).body(RestaurantMapper.toResponse(restaurantService.create(restaurantRequest)).getUuid());
     }
 
     @Operation(summary = "filter", description = "filter restaurants by kitchens and ratings")
@@ -80,9 +80,9 @@ public class RestaurantController {
 
     // Dish Section
     @Operation(summary = "add dish", description = "Add dish to menu")
-    @PostMapping("/{id}/menu/add")
-    public ResponseEntity<MenuDTO> addToMenu(@PathVariable UUID id, @RequestBody MenuDTO dish) {
-        return ResponseEntity.status(201).body(restaurantService.addToMenu(id, dish));
+    @PostMapping("/{id}/menu")
+    public ResponseEntity<UUID> addToMenu(@PathVariable UUID id, @RequestBody MenuDTO dto) {
+        return ResponseEntity.status(201).body(restaurantService.addToMenu(id, dto));
     }
 
     @Operation(summary = "get all", description = "Get all dish by UUID")

@@ -10,7 +10,6 @@ import com.project.deliveryfood.mapper.UserMapper;
 import com.project.deliveryfood.services.UserService;
 import com.project.deliveryfood.repository.UserRepository;
 import com.project.deliveryfood.entities.UserEntity;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -22,7 +21,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.StreamSupport;
 
 @RestController
 @Tag(name = "User", description = "User API")
@@ -59,7 +57,7 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        userService.deleteUser(id);
+        userService.delete(id);
         return ResponseEntity.status(204).build();
     }
 

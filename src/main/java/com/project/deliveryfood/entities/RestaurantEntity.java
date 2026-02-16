@@ -73,13 +73,14 @@ public class RestaurantEntity {
         this.updatedAt = Instant.now();
     }
 
-    public RestaurantEntity(RestaurantRequest rq) {
+    public RestaurantEntity fromRequest(RestaurantRequest rq) {
         this.kitchen = rq.getKitchen();
         this.rating = rq.getRating();
         this.phone = rq.getPhone();
         this.name = rq.getName();
         this.email = rq.getEmail();
         this.address = rq.getAddress();
+        return this;
     }
 
     public RestaurantEntity update(RestaurantRequest rq) {

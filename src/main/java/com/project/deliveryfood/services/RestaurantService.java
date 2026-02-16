@@ -34,7 +34,7 @@ public class RestaurantService {
 
     public RestaurantEntity create(RestaurantRequest restaurantRequest) {
         restaurantValidation(restaurantRequest);
-        RestaurantEntity restaurant = new RestaurantEntity(restaurantRequest);
+        RestaurantEntity restaurant = new RestaurantEntity().fromRequest(restaurantRequest);
         return restaurantRepository.save(restaurant);
     }
 
@@ -46,7 +46,7 @@ public class RestaurantService {
     public RestaurantResponse updateRestaurant(UUID uuid, RestaurantRequest restaurantRequest) {
        RestaurantEntity restaurant = restaurantRepository.findByUuid(uuid)
                 .map(re -> re.update(restaurantRequest))
-                .orElseGet(() -> new RestaurantEntity(restaurantRequest));
+                .orElseGet(() -> new RestaurantEntity().fromRequest(restaurantRequest));
         return RestaurantMapper.toResponse(restaurantRepository.save(restaurant));
     }
 
@@ -59,7 +59,7 @@ public class RestaurantService {
 
 
     @Transactional
-    public MenuDTO addToMenu(UUID uuid, MenuDTO menu) {
+    public UUID addToMenu(UUID uuid, MenuDTO menu) {
 //        validate(dish, d -> d.getPrice() < 0, "Price can't be less then 0");
         RestaurantEntity restaurant = restaurantRepository.findByUuid(uuid)
                 .orElseThrow(() -> new EntityNotFoundException("Restaurant not found"));
@@ -68,7 +68,7 @@ public class RestaurantService {
         restaurant.getMenu().add(menuEntity);
         menuEntity.setRestaurant(restaurant);
 
-        return menu;
+        return menuRepository.save(menuEntity).getUuid();
     }
 
 

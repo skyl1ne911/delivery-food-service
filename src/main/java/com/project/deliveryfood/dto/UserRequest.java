@@ -2,10 +2,14 @@ package com.project.deliveryfood.dto;
 
 import com.project.deliveryfood.enums.Role;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class UserRequest {
 
     @NotNull
@@ -21,4 +25,5 @@ public class UserRequest {
     private Role role;
 
     private String avatar;
+
 }

@@ -19,12 +19,12 @@ public class RestaurantResponse {
 
     @Builder
     public RestaurantResponse(UUID uuid, String name, String email, String phone, String kitchen, BigDecimal rating, String address) {
-        this.name = name.toLowerCase();
+        this.name = name;
         this.uuid = uuid;
         this.email = email;
         this.phone = phone;
         this.address = address;
-        this.kitchen = kitchen.toLowerCase();
+        this.kitchen = kitchen;
         this.rating = rating;
     }
 }

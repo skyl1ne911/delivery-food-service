@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.project.deliveryfood.dto.MenuDTO;
 import com.project.deliveryfood.enums.MenuSize;
 import jakarta.persistence.*;
+import jdk.jfr.Description;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -40,6 +41,7 @@ public class MenuEntity {
     @Column(precision = 10, scale = 2)
     private BigDecimal price;
 
+    @Description(value = "seconds")
     private int cookingTime;
 
 
@@ -47,15 +49,27 @@ public class MenuEntity {
     private MenuSize size;
 
 
+//    @ManyToOne
+//    @JoinColumn(name = "cart_id")
+//    @JsonIgnore
+//    private CartEntity cart;
+
+
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
+    @JsonIgnore
     private MenuEntity parent;
-
 
     @ManyToOne
     @JoinColumn(name = "rest_id")
     @JsonIgnore
     private RestaurantEntity restaurant;
+
+    @OneToMany(mappedBy = "menu", fetch = FetchType.LAZY)
+    @JsonIgnore
+    List<CartItemEntity> positions = new ArrayList<>();
+
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     List<MenuEntity> category = new ArrayList<>();

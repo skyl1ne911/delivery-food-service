@@ -4,9 +4,9 @@ package com.project.deliveryfood.services;
 import com.project.deliveryfood.dto.UserRegister;
 import com.project.deliveryfood.dto.UserResponse;
 import com.project.deliveryfood.dto.UserRequest;
+import com.project.deliveryfood.entities.CartEntity;
 import com.project.deliveryfood.entities.UserSnapshotEntity;
 import com.project.deliveryfood.enums.UserStatus;
-import com.project.deliveryfood.mapper.UserMapper;
 import com.project.deliveryfood.repository.UserRepository;
 import com.project.deliveryfood.entities.UserEntity;
 import com.project.deliveryfood.repository.UserSnapshotRepository;
@@ -35,7 +35,12 @@ public class UserService {
                 .username(userReg.getUsername())
                 .password(userReg.getPassword())
                 .build();
-                
+
+        CartEntity cart = new CartEntity();
+
+        user.setCart(cart);
+        cart.setUser(user);
+
         return userRepository.save(user).getUuid().toString();
     }
 
@@ -55,7 +60,7 @@ public class UserService {
 
 
     @Transactional
-    public void deleteUser(UUID uuid) {
+    public void delete(UUID uuid) {
         UserEntity user = userRepository.findByUuid(uuid)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 

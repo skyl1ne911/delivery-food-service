@@ -62,6 +62,10 @@ public class UserEntity {
     private UserStatus status;
 
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private CartEntity cart;
+
+
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     List<UserSnapshotEntity> snapshots = new ArrayList<>();
 
