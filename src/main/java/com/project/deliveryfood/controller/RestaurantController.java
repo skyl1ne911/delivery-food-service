@@ -23,11 +23,10 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.StreamSupport;
 
 @RestController
 @Tag(name = "Restaurants", description = "Restaurants API")
-@RequestMapping("/api/restaurants/")
+@RequestMapping("/restaurants")
 public class RestaurantController {
 
 
@@ -89,7 +88,7 @@ public class RestaurantController {
     @GetMapping("/{id}/menu/get-all")
     public List<MenuDTO> getAll(@PathVariable UUID id) {
         return restaurantRepository.findByUuid(id)
-                .map(re -> re.getMenu().stream().map(RestaurantMapper::toDishDto).toList())
+                .map(re -> re.getPositions().stream().map(RestaurantMapper::toDishDto).toList())
                 .orElseThrow(() -> new EntityNotFoundException("restaurant not found"));
     }
 
@@ -100,8 +99,8 @@ public class RestaurantController {
             @ApiResponse(responseCode = "204", description = "Updated dish", content = @Content(schema = @Schema(implementation = UUID.class)))
     })
     @PutMapping("/menu/{id}/update")
-    public ResponseEntity<UUID> updateDish(@PathVariable UUID id, @RequestBody MenuDTO menuDTO) {
-        return restaurantService.updateMenu(id, menuDTO);
+    public ResponseEntity<UUID> updateMenu(@PathVariable UUID id, @RequestBody MenuDTO dto) {
+        return restaurantService.updateMenu(id, dto);
     }
 
     @Operation(summary = "available", description = "Change available to dish")
@@ -120,21 +119,20 @@ public class RestaurantController {
             @ApiResponse(responseCode = "204", description = "deleted", content = @Content(schema = @Schema(implementation = String.class)))
     })
     @DeleteMapping("/menu/{id}")
-    public ResponseEntity<String> deleteDish(@PathVariable UUID id) {
+    public ResponseEntity<String> deleteMenu(@PathVariable UUID id) {
         restaurantService.deleteMenu(id);
         return ResponseEntity.status(204).body("Dish has been deleted");
     }
-
 
     @PostMapping("/menu/add/category/{id}")
     public ResponseEntity<UUID> addCategory(@PathVariable UUID id, @RequestBody MenuDTO menuDTO) {
         return ResponseEntity.status(201).body(restaurantService.addCategory(id, menuDTO));
     }
 
-
+    // TODO: delete end-point
     @GetMapping("/get-all")
     public List<RestaurantEntity> getAllRestaurants() {
-        return StreamSupport.stream(restaurantRepository.findAll().spliterator(), false).toList();
+        return restaurantRepository.findAll();
     }
 
 }

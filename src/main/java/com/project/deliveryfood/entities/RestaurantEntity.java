@@ -4,6 +4,7 @@ package com.project.deliveryfood.entities;
 import com.project.deliveryfood.dto.RestaurantRequest;
 import com.project.deliveryfood.enums.RestaurantStatus;
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Filter;
@@ -32,9 +33,6 @@ public class RestaurantEntity {
     @Column(unique = true, nullable = false)
     private UUID uuid;
 
-    private Instant createdAt;
-    private Instant updatedAt;
-
     @Column(nullable = false, unique = true)
     private String name;
 
@@ -47,9 +45,11 @@ public class RestaurantEntity {
     @Column(unique = true, nullable = false)
     private String phone;
 
-
     @Column(precision = 2, scale = 1)
     private BigDecimal rating;
+
+    private Instant createdAt;
+    private Instant updatedAt;
 
     private String kitchen;
 
@@ -57,7 +57,10 @@ public class RestaurantEntity {
     private RestaurantStatus status;
 
     @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
-    List<MenuEntity> menu = new ArrayList<>();
+    List<MenuEntity> positions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "restaurant", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    List<OrderSubEntity> orders = new ArrayList<>();
 
 
     @PrePersist
@@ -71,6 +74,17 @@ public class RestaurantEntity {
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = Instant.now();
+    }
+
+    @Builder
+    public RestaurantEntity(RestaurantStatus status, String kitchen, BigDecimal rating, String phone, String name, String email, String address) {
+        this.status = status;
+        this.kitchen = kitchen;
+        this.rating = rating;
+        this.phone = phone;
+        this.name = name;
+        this.email = email;
+        this.address = address;
     }
 
     public RestaurantEntity fromRequest(RestaurantRequest rq) {

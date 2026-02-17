@@ -65,7 +65,7 @@ public class RestaurantService {
                 .orElseThrow(() -> new EntityNotFoundException("Restaurant not found"));
 
         MenuEntity menuEntity = MenuEntity.fromRequest(menu);
-        restaurant.getMenu().add(menuEntity);
+        restaurant.getPositions().add(menuEntity);
         menuEntity.setRestaurant(restaurant);
 
         return menuRepository.save(menuEntity).getUuid();
@@ -92,7 +92,7 @@ public class RestaurantService {
             newMenu.setRestaurant(restaurant);
 
             MenuEntity savedMenu = menuRepository.save(newMenu);
-            restaurant.getMenu().add(savedMenu);
+            restaurant.getPositions().add(savedMenu);
 
             return ResponseEntity.status(201).body(savedMenu.getUuid());
         }
@@ -109,9 +109,9 @@ public class RestaurantService {
                 .orElseThrow(() -> new EntityNotFoundException("menu not found"));
 
         MenuEntity child = MenuEntity.fromRequest(menuDTO);
-
         parent.addChild(child);
-        menuRepository.save(parent);
+
+        menuRepository.save(child);
 
         return child.getUuid();
     }
