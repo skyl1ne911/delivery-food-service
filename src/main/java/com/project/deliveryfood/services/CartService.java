@@ -16,10 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.LocalDateTime;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -47,24 +43,20 @@ public class CartService {
                 .orElseThrow(() -> new EntityNotFoundException("Menu not found"));
         
         var cart = user.getCart();
-        var itemOpt = cartItemRepository.findByCartAndMenu(cart, menu);
 
-        if (itemOpt.isPresent()) {
-            CartItemEntity item = itemOpt.get();
-            item.setTotal(item.getTotal()+1);
-            if (item.isOldPrice()) {
-                BigDecimal pricePerUnit = item.getPriceAtAdded().divide(BigDecimal.valueOf(item.getTotal() - 1), RoundingMode.HALF_UP);
-                item.setPriceAtAdded(pricePerUnit.multiply(BigDecimal.valueOf(item.getTotal())));
-            } else {
-                item.setPriceAtAdded(menu.getPrice().multiply(BigDecimal.valueOf(item.getTotal())));
-                item.setTimeBeforeAdded(LocalDateTime.now().plusMinutes(2));
-            }
-        } else {
+        CartItemEntity cartItem = cartItemRepository.findByCartAndMenu(cart, menu).map(item -> {
+            item.total++;
+            replaceOldPrice(item);
+            return item;
+        }).orElseGet(() -> {
             var item = new CartItemEntity(menu.getPrice());
             item.addRelations(cart, menu);
             item.setPriceAtAdded(menu.getPrice());
             cart.getPositions().add(item);
-        }
+            return item;
+        });
+
+        cart.updateTotalSum(cartItem);
     }
 
 
@@ -77,22 +69,19 @@ public class CartService {
 
         var cart = user.getCart();
 
-        CartItemEntity item = cartItemRepository.findByCartAndMenu(cart, menu)
+        CartItemEntity cartItem = cartItemRepository.findByCartAndMenu(cart, menu)
                 .orElseThrow(() -> new EntityNotFoundException("Item not in cart"));
 
-        if (item.getTotal() > 1) {
-            item.setTotal(item.getTotal() - 1);
-            BigDecimal pricePerUnit = item.getPriceAtAdded().divide(BigDecimal.valueOf(item.getTotal() + 1), RoundingMode.HALF_UP);
-            item.setPriceAtAdded(pricePerUnit.multiply(BigDecimal.valueOf(item.getTotal())));
+        if (cartItem.getTotal() > 1) {
+            cartItem.total--;
         } else {
-            cart.getPositions().remove(item);
-            cartItemRepository.delete(item);
+            cart.getPositions().remove(cartItem);
+            cartItemRepository.delete(cartItem);
         }
 
+        cart.updateTotalSum(cartItem);
     }
-
-
-
+    
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public CartResponse put(UUID userId, UUID menuId, int value) {
         UserEntity user = userRepository.findByUuid(userId)
@@ -104,32 +93,26 @@ public class CartService {
 
         CartItemEntity cartItem = cartItemRepository.findByCartAndMenu(cart, menu).map(item -> {
             item.total += value;
-            trackPrice(item, menu.getPrice(), value);
+            replaceOldPrice(item);
             return item;
         }).orElseGet(() -> {
             CartItemEntity item = new CartItemEntity();
             item.total = value;
-            item.setPriceAtAdded(menu.getPrice().multiply(BigDecimal.valueOf(value)));
-
             item.addRelations(cart, menu);
             cart.getPositions().add(item);
             return item;
         });
 
+        cart.updateTotalSum(cartItem);
+
         return new CartResponse(menu.getName(), cartItem.total, cartItem.getPriceAtAdded());
     }
 
-
-    private void trackPrice(CartItemEntity cartItem, BigDecimal menuPrice, int value) {
-        if (cartItem.isOldPrice()) {
-            BigDecimal pricePerUnit = cartItem.getPriceAtAdded().divide(BigDecimal.valueOf(cartItem.total - value), RoundingMode.HALF_UP);
-            cartItem.setPriceAtAdded(pricePerUnit.multiply(BigDecimal.valueOf(cartItem.total)));
-        } else {
-            cartItem.setPriceAtAdded(menuPrice.multiply(BigDecimal.valueOf(cartItem.total)));
-            cartItem.setTimeBeforeAdded(LocalDateTime.now().plusMinutes(2));
-        }
+    private void replaceOldPrice(CartItemEntity item) {
+        if (item.isExpiredPrice()) return;
+        item.setPriceAtAdded(item.getPriceAtAdded());
+        item.updateTimer();
     }
-
 
     @Transactional
     public void clearCart(UUID userId) {

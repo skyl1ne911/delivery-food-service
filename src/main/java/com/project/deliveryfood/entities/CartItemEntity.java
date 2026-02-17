@@ -16,6 +16,7 @@ import java.util.UUID;
 @Data
 @NoArgsConstructor
 public class CartItemEntity {
+    public static final int EXPIRED_TIMER_PRICE = 2;
 
     @Id
     @GeneratedValue
@@ -29,12 +30,13 @@ public class CartItemEntity {
 
     public int total;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnore
     private CartEntity cart;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private MenuEntity menu;
+
 
     public CartItemEntity(BigDecimal priceAtAdded) {
         this.priceAtAdded = priceAtAdded;
@@ -51,7 +53,11 @@ public class CartItemEntity {
         this.menu = menu;
     }
 
-    public boolean isOldPrice() {
+    public void updateTimer() {
+        this.timeBeforeAdded = LocalDateTime.now().plusMinutes(EXPIRED_TIMER_PRICE);
+    }
+
+    public boolean isExpiredPrice() {
         return LocalDateTime.now().isBefore(timeBeforeAdded);
     }
 

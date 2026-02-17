@@ -3,12 +3,11 @@ package com.project.deliveryfood.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.DecimalMin;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -25,16 +24,24 @@ public class CartEntity {
     @Column(unique = true, nullable = false)
     private UUID uuid = UUID.randomUUID();
 
-    @Column(name = "total_price", precision = 6, scale = 2)
-    private BigDecimal totalPrice;
+    @Column(name = "total_sum", precision = 6, scale = 2)
+    private BigDecimal totalSum;
 
-
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne
     @JoinColumn(name = "user_id")
     @JsonIgnore
+    @ToString.Exclude
     private UserEntity user;
 
-    @OneToMany(mappedBy = "cart", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+
+    @OneToMany(mappedBy = "cart", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     List<CartItemEntity> positions = new ArrayList<>();
 
+    
+    public void updateTotalSum(CartItemEntity item) {
+        this.totalSum = item.getPriceAtAdded()
+                .multiply(BigDecimal.valueOf(item.getTotal()))
+                .add(totalSum);
+    }
+    
 }
