@@ -117,7 +117,7 @@ public class UserTests {
 
     @Test
     void should_updateUserAndSaveSnapshot_when_userExists() {
-        UserRequest request = new UserRequest("new_email", "new_username", "new_password", Role.PRINCIPAL, "new_avatar.jpeg");
+        UserRequest request = new UserRequest("new_email", "new_username", "new_password",  "new_avatar.jpeg");
 
         when(userRepository.findByUuid(userId)).thenReturn(Optional.of(user));
 

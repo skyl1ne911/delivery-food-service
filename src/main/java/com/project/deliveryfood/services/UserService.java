@@ -64,7 +64,7 @@ public class UserService {
         UserEntity user = userRepository.findByUuid(uuid)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
-        user.addSnapshot(user.snapshot());
+        user.addSnapshot(user.makeSnapshot());
         user.setStatus(UserStatus.INACTIVE);
     }
 
@@ -73,12 +73,11 @@ public class UserService {
         UserEntity user = userRepository.findByUuid(id)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
-        UserSnapshotEntity snapshot = user.snapshot();
+        UserSnapshotEntity snapshot = user.makeSnapshot();
         user.update(userRequest);
         user.addSnapshot(snapshot);
 
-
-        userSnapshotRepository.save(snapshot);
+//        userSnapshotRepository.save(snapshot);
 
         log.info("A Snapshot is made");
         log.info("A User saved");

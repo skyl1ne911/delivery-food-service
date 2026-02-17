@@ -21,9 +21,6 @@ public class UserRequest {
     @NotNull
     private String password;
 
-    @NotNull
-    private Role role;
-
     private String avatar;
 
 }

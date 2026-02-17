@@ -24,7 +24,7 @@ import java.util.UUID;
 
 @RestController
 @Tag(name = "User", description = "User API")
-@RequestMapping("/api/users")
+@RequestMapping("/users")
 public class UserController {
 
     @Autowired
@@ -82,4 +82,7 @@ public class UserController {
     public List<UserResponse> getAllByRole(@RequestParam Role role) {
         return userRepository.findAllByRole(role).stream().map(UserMapper::toResponse).toList();
     }
+
+
+
 }

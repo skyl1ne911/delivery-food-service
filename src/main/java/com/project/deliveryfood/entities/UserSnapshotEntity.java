@@ -47,6 +47,7 @@ public class UserSnapshotEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
     @JsonIgnore
+    @ToString.Exclude
     private UserEntity parent;
 
 

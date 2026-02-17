@@ -1,7 +1,6 @@
 package com.project.deliveryfood.entities;
 
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.project.deliveryfood.dto.UserRequest;
 import com.project.deliveryfood.enums.Role;
 import com.project.deliveryfood.enums.UserStatus;
@@ -61,12 +60,15 @@ public class UserEntity {
     @Enumerated(EnumType.STRING)
     private UserStatus status;
 
-
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private CartEntity cart;
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    List<OrderEntity> orders = new ArrayList<>();
 
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
     List<UserSnapshotEntity> snapshots = new ArrayList<>();
 
 
@@ -74,7 +76,7 @@ public class UserEntity {
     protected void onCreate() {
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
-        this.role = Role.GUEST;
+        this.role = Role.USER;
         this.uuid = UUID.randomUUID();
         this.status = UserStatus.ACTIVE;
         this.version = 0;
@@ -102,7 +104,7 @@ public class UserEntity {
         this.balance = balance;
     }
 
-    public UserSnapshotEntity snapshot() {
+    public UserSnapshotEntity makeSnapshot() {
         return UserSnapshotEntity.builder()
                 .version(this.version)
                 .updatedAt(updatedAt)
@@ -117,7 +119,7 @@ public class UserEntity {
     }
 
     public void addSnapshot(UserSnapshotEntity snapshot) {
-        this.getSnapshots().add(snapshot);
+        this.snapshots.add(snapshot);
         snapshot.setParent(this);
     }
 
@@ -126,7 +128,6 @@ public class UserEntity {
         this.setEmail(newUser.getEmail());
         this.setPassword(newUser.getPassword());
         this.setUsername(newUser.getUsername());
-        this.setRole(newUser.getRole());
     }
 
 }
