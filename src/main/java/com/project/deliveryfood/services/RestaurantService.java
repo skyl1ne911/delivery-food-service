@@ -5,6 +5,7 @@ import com.project.deliveryfood.dto.MenuDTO;
 import com.project.deliveryfood.dto.RestaurantRequest;
 import com.project.deliveryfood.dto.RestaurantResponse;
 import com.project.deliveryfood.entities.MenuEntity;
+import com.project.deliveryfood.entities.MenuItemEntity;
 import com.project.deliveryfood.entities.RestaurantEntity;
 import com.project.deliveryfood.enums.RestaurantStatus;
 import com.project.deliveryfood.mapper.RestaurantMapper;
@@ -60,7 +61,6 @@ public class RestaurantService {
 
     @Transactional
     public UUID addToMenu(UUID uuid, MenuDTO menu) {
-//        validate(dish, d -> d.getPrice() < 0, "Price can't be less then 0");
         RestaurantEntity restaurant = restaurantRepository.findByUuid(uuid)
                 .orElseThrow(() -> new EntityNotFoundException("Restaurant not found"));
 
@@ -104,16 +104,18 @@ public class RestaurantService {
 
 
     @Transactional
-    public UUID addCategory(UUID menuId, MenuDTO menuDTO) {
+    public UUID addSubMenu(UUID menuId, MenuDTO menuDTO) {
         MenuEntity parent = menuRepository.findByUuid(menuId)
                 .orElseThrow(() -> new EntityNotFoundException("menu not found"));
 
-        MenuEntity child = MenuEntity.fromRequest(menuDTO);
-        parent.addChild(child);
+        MenuItemEntity subMenu = MenuItemEntity.builder()
+                .price(menuDTO.getPrice())
+                .size(menuDTO.getSize())
+                .build();
 
-        menuRepository.save(child);
+        parent.addVariations(subMenu);
 
-        return child.getUuid();
+        return subMenu.getUuid();
     }
 
 

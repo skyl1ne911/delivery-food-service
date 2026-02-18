@@ -4,12 +4,10 @@ import com.project.deliveryfood.dto.MenuDTO;
 import com.project.deliveryfood.dto.UserRegister;
 import com.project.deliveryfood.dto.UserRequest;
 import com.project.deliveryfood.entities.MenuEntity;
+import com.project.deliveryfood.entities.MenuItemEntity;
 import com.project.deliveryfood.entities.RestaurantEntity;
 import com.project.deliveryfood.entities.UserEntity;
-import com.project.deliveryfood.repository.MenuRepository;
-import com.project.deliveryfood.repository.RestaurantRepository;
-import com.project.deliveryfood.repository.UserRepository;
-import com.project.deliveryfood.repository.UserSnapshotRepository;
+import com.project.deliveryfood.repository.*;
 import jakarta.persistence.EntityManager;
 import org.instancio.Instancio;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,6 +48,8 @@ class DeliveryFoodApplicationTests {
     @Autowired
     private MenuRepository menuRepository;
 
+    @Autowired
+    private MenuItemRepository menuItemRepository;
 
     private WebTestClient webTestClient;
 
@@ -113,15 +113,13 @@ class DeliveryFoodApplicationTests {
         MenuDTO menuDTO = Instancio.of(MenuDTO.class)
                 .generate(field(MenuDTO::getPrice), gen -> gen.math().bigDecimal().min(BigDecimal.ZERO))
                 .create();
-        System.out.println(menuDTO.getPrice().longValue());
 
         MenuEntity menu = Instancio.of(MenuEntity.class)
                 .ignore(field(MenuEntity::getUuid))
                 .ignore(field(MenuEntity::getId))
-                .ignore(field(MenuEntity::getCategories))
+                .ignore(field(MenuEntity::getVariations))
                 .ignore(field(MenuEntity::getPositions))
                 .ignore(field(MenuEntity::getOrderItems))
-                .ignore(field(MenuEntity::getParent))
                 .generate(field(MenuEntity::getPrice), gen -> gen.math().bigDecimal().min(BigDecimal.ZERO))
                 .create();
 
@@ -146,14 +144,14 @@ class DeliveryFoodApplicationTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(menuDTO)
                 .exchange().expectStatus().isCreated()
-                .expectBody(UUID.class).value(categoryId -> {
-                    assertThat(categoryId).isNotNull();
+                .expectBody(UUID.class).value(itemId -> {
+                    assertThat(itemId).isNotNull();
 
-                    MenuEntity category = menuRepository.findWithParentByUuid(categoryId).orElseThrow();
-                    MenuEntity parent = menuRepository.findWithParentByUuid(menuId).orElseThrow();
+                    MenuItemEntity child = menuItemRepository.findVariationByItemUuid(itemId).orElseThrow();
+                    MenuEntity parent = menuRepository.findWithVariationsItemsByUuid(menuId).orElseThrow();
 
-                    assertThat(category.getParent().getUuid()).isEqualTo(menu.getUuid());
-                    assertThat(parent.getCategories()).hasSize(1);
+                    assertThat(child.getMenu().getUuid()).isEqualTo(menu.getUuid());
+                    assertThat(parent.getVariations()).hasSize(1);
                 });
     }
 }

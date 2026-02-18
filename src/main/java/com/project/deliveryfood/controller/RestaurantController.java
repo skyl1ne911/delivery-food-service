@@ -125,8 +125,8 @@ public class RestaurantController {
     }
 
     @PostMapping("/menu/add/category/{id}")
-    public ResponseEntity<UUID> addCategory(@PathVariable UUID id, @RequestBody MenuDTO menuDTO) {
-        return ResponseEntity.status(201).body(restaurantService.addCategory(id, menuDTO));
+    public ResponseEntity<UUID> addSubItem(@PathVariable UUID id, @RequestBody MenuDTO menuDTO) {
+        return ResponseEntity.status(201).body(restaurantService.addSubMenu(id, menuDTO));
     }
 
     // TODO: delete end-point

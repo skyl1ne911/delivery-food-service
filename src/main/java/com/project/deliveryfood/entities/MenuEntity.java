@@ -50,11 +50,6 @@ public class MenuEntity {
 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "parent_id")
-    @JsonIgnore
-    private MenuEntity parent;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "rest_id")
     @JsonIgnore
     private RestaurantEntity restaurant;
@@ -64,8 +59,8 @@ public class MenuEntity {
     @JsonIgnore
     List<CartItemEntity> positions = new ArrayList<>();
 
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
-    List<MenuEntity> categories = new ArrayList<>();
+    @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL, orphanRemoval = true)
+    List<MenuItemEntity> variations = new ArrayList<>();
 
     @OneToMany(mappedBy = "menu")
     List<OrderItemEntity> orderItems = new ArrayList<>();
@@ -95,9 +90,9 @@ public class MenuEntity {
                 .build();
     }
 
-    public void addChild(MenuEntity child) {
-        this.getCategories().add(child);
-        child.setParent(this);
+    public void addVariations(MenuItemEntity item) {
+        this.getVariations().add(item);
+        item.setMenu(this);
     }
 
 }

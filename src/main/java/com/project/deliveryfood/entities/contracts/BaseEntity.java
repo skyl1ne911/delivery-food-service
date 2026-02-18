@@ -1,0 +1,45 @@
+package com.project.deliveryfood.entities.contracts;
+
+
+import com.project.deliveryfood.entities.SnapshotEntity;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@MappedSuperclass
+@Getter
+@Setter
+@NoArgsConstructor
+@SuperBuilder
+public abstract class BaseEntity extends UserData {
+    @Setter(value = AccessLevel.NONE)
+    protected long version;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true, updatable = false)
+    protected UUID uuid;
+
+    protected Instant updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        this.uuid = UUID.randomUUID();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = Instant.now();
+    }
+
+    public abstract SnapshotEntity<? extends BaseEntity> makeSnapshot();
+
+}

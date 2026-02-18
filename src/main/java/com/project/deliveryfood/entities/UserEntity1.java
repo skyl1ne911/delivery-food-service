@@ -1,0 +1,134 @@
+package com.project.deliveryfood.entities;
+
+
+import com.project.deliveryfood.dto.UserRequest;
+import com.project.deliveryfood.enums.Role;
+import com.project.deliveryfood.enums.UserStatus;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
+import lombok.*;
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.ParamDef;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Entity
+@Data
+@NoArgsConstructor
+@FilterDef(
+        name = "activeUserFilter",
+        parameters = @ParamDef(name = "status", type = UserStatus.class)
+)
+@Filter(name = "activeUserFilter", condition = "status = 'ACTIVE'")
+public class UserEntity1 {
+
+    @Setter(value = AccessLevel.NONE)
+    private long version;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(nullable = false)
+    private Long id;
+
+    @Column(unique = true, nullable = false, updatable = false)
+    private UUID uuid;
+
+    @Column(name = "registered", updatable = false)
+    private Instant createdAt;
+
+    @Column(name = "updated")
+    private Instant updatedAt;
+
+    @Column(unique = true)
+    private String email;
+
+    private String username;
+    private String avatar;
+    private String password;
+
+    @DecimalMin(value = "0", inclusive = false, message = "balance must be greater than 0")
+    private BigDecimal balance;
+
+    @Enumerated(EnumType.STRING)
+    private Role role;
+
+    @Enumerated(EnumType.STRING)
+    private UserStatus status;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private CartEntity cart;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    List<OrderEntity> orders = new ArrayList<>();
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
+    List<UserSnapshotEntity> snapshots = new ArrayList<>();
+
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = Instant.now();
+        this.updatedAt = Instant.now();
+        this.role = Role.USER;
+        this.uuid = UUID.randomUUID();
+        this.status = UserStatus.ACTIVE;
+        this.version = 0;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = Instant.now();
+        this.version++;
+    }
+
+
+    @Builder
+    public UserEntity1(long version, UUID uuid, Instant createdAt, Instant updatedAt, String email, String username, String avatar, String password, Role role, UserStatus status, BigDecimal balance) {
+        this.version = version;
+        this.uuid = uuid;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.email = email;
+        this.username = username;
+        this.avatar = avatar;
+        this.password = password;
+        this.role = role;
+        this.status = status;
+        this.balance = balance;
+    }
+
+
+
+    public UserSnapshotEntity makeSnapshot() {
+        return UserSnapshotEntity.builder()
+                .version(this.version)
+                .email(email)
+                .username(username)
+                .avatar(avatar)
+                .password(password)
+                .role(role)
+                .status(status)
+                .balance(balance)
+                .build();
+    }
+
+    public void addSnapshot(UserSnapshotEntity snapshot) {
+        this.snapshots.add(snapshot);
+        snapshot.setParent(null);
+    }
+
+    public void update(UserRequest newUser) {
+        this.setAvatar(newUser.getAvatar());
+        this.setEmail(newUser.getEmail());
+        this.setPassword(newUser.getPassword());
+        this.setUsername(newUser.getUsername());
+    }
+
+}
