@@ -2,6 +2,7 @@ package com.project.deliveryfood.entities;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import com.project.deliveryfood.enums.OrderStatus;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -35,6 +36,11 @@ public class OrderSubEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnore
     private OrderEntity order;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnore
+    @JoinColumn(name = "courier_id")
+    private CourierEntity courier;
 
     @OneToMany(mappedBy = "subOrder", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     List<OrderItemEntity> items = new ArrayList<>();

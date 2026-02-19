@@ -25,23 +25,23 @@ public class OrderController {
 
 
     @PostMapping
-    public ResponseEntity<String> create(@RequestParam UUID userID) {
-        return ResponseEntity.status(201).body(orderService.makeOrder(userID).toString());
+    public ResponseEntity<String> create(@RequestParam UUID userId) {
+        return ResponseEntity.status(201).body(orderService.makeOrder(userId).toString());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<OrderResponse> getOrder(@PathVariable UUID id) {
-        return ResponseEntity.ok().body(orderService.getOrder(id));
+    @GetMapping("/{orderId}")
+    public ResponseEntity<OrderResponse> getOrder(@PathVariable UUID orderId) {
+        return ResponseEntity.ok().body(orderService.getOrder(orderId));
     }
 
     @GetMapping
-    public ResponseEntity<List<OrderResponse>> getAllOrders(@RequestParam UUID userID) {
-        return ResponseEntity.ok().body(orderService.findAllOrders(userID));
+    public ResponseEntity<List<OrderResponse>> getAllOrders(@RequestParam UUID userId) {
+        return ResponseEntity.ok().body(orderService.findAllOrders(userId));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteOrder(@PathVariable UUID id) {
-        orderService.deleteOrder(id);
+    @DeleteMapping("/{orderId}")
+    public ResponseEntity<Void> deleteOrder(@PathVariable UUID orderId) {
+        orderService.deleteOrder(orderId);
         return ResponseEntity.status(204).build();
     }
 

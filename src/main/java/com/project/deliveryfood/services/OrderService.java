@@ -8,11 +8,12 @@ import com.project.deliveryfood.repository.OrderRepository;
 import com.project.deliveryfood.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.temporal.TemporalAccessor;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -26,8 +27,8 @@ public class OrderService {
     private OrderRepository orderRepository;
 
     @Transactional
-    public UUID makeOrder(UUID userID) {
-        UserEntity user = userRepository.findByUuid(userID)
+    public UUID makeOrder(UUID userId) {
+        UserEntity user = userRepository.findByUuid(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         CartEntity cart = user.getCart();
@@ -46,7 +47,17 @@ public class OrderService {
                 ));
 
         List<OrderSubEntity> subOrders = itemsByRestaurant.entrySet().stream()
-                .map(entry -> this.crateOrderSub(order, entry.getKey(), entry.getValue()))
+                .map(entry -> {
+                    Integer maxTime = entry.getValue().stream().
+                            map(item -> item.getMenu().getCookingTime())
+                            .max(Comparator.naturalOrder())
+                            .orElseThrow(() -> new IllegalArgumentException("Something wrong with OrderItemEntity"));
+
+
+                    OrderSubEntity orderSub = this.createOrderSub(order, entry.getKey(), entry.getValue());
+                    orderSub.setTimeDelivery(Instant.ofEpochSecond(maxTime));
+                    return orderSub;
+                })
                 .toList();
 
         order.setSubOrders(subOrders);
@@ -59,14 +70,14 @@ public class OrderService {
         return orderRepository.save(order).getUuid();
     }
 
-    public OrderResponse getOrder(UUID orderID) {
-        OrderEntity order = orderRepository.findWithSubOrdersByUuid(orderID)
+    public OrderResponse getOrder(UUID orderId) {
+        OrderEntity order = orderRepository.findWithSubOrdersByUuid(orderId)
                 .orElseThrow(() -> new EntityNotFoundException("Order not found"));
         return OrderResponse.fromEntity(order);
     }
 
-    public List<OrderResponse> findAllOrders(UUID userID) {
-        UserEntity user = userRepository.findWithOrdersByUuid(userID)
+    public List<OrderResponse> findAllOrders(UUID userId) {
+        UserEntity user = userRepository.findWithOrdersByUuid(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         return user.getOrders().stream()
@@ -75,15 +86,15 @@ public class OrderService {
 
 
 
-    public void deleteOrder(UUID orderID) {
-        int resFromDB = orderRepository.deleteByUuidAndStatusNotCancelled(orderID);
+    public void deleteOrder(UUID orderId) {
+        int resFromDB = orderRepository.deleteByUuidAndStatusNotCancelled(orderId);
 
         if (resFromDB == 0) {
             throw new IllegalArgumentException("Cannot delete an order that is already CANCELLED or order not found");
         }
     }
 
-    private OrderSubEntity crateOrderSub(OrderEntity order, RestaurantEntity restaurant, List<OrderItemEntity> values) {
+    private OrderSubEntity createOrderSub(OrderEntity order, RestaurantEntity restaurant, List<OrderItemEntity> values) {
         OrderSubEntity orderSub = new OrderSubEntity();
         orderSub.setOrder(order);
         orderSub.setRestaurant(restaurant);

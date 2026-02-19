@@ -28,7 +28,6 @@ public class OrderEntity {
     private BigDecimal totalPrice;
     private Instant timeDelivery;
 
-
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
