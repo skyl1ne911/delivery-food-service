@@ -8,7 +8,6 @@ import com.project.deliveryfood.entities.MenuEntity;
 import com.project.deliveryfood.entities.MenuItemEntity;
 import com.project.deliveryfood.entities.RestaurantEntity;
 import com.project.deliveryfood.enums.RestaurantStatus;
-import com.project.deliveryfood.mapper.RestaurantMapper;
 import com.project.deliveryfood.repository.MenuRepository;
 import com.project.deliveryfood.repository.RestaurantRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -41,18 +40,18 @@ public class RestaurantService {
 
     public List<RestaurantResponse> filterKitchenRating(String kitchen, BigDecimal rating, Sort.Direction order) {
         return restaurantRepository.filterByKitchenAndRating(kitchen, rating, Sort.by(order))
-                .stream().map(RestaurantMapper::toResponse).toList();
+                .stream().map(RestaurantService::toResponse).toList();
     }
 
-    public RestaurantResponse updateRestaurant(UUID uuid, RestaurantRequest restaurantRequest) {
-       RestaurantEntity restaurant = restaurantRepository.findByUuid(uuid)
+    public RestaurantResponse updateRestaurant(UUID restId, RestaurantRequest restaurantRequest) {
+       RestaurantEntity restaurant = restaurantRepository.findByUuid(restId)
                 .map(re -> re.update(restaurantRequest))
                 .orElseGet(() -> new RestaurantEntity().fromRequest(restaurantRequest));
-        return RestaurantMapper.toResponse(restaurantRepository.save(restaurant));
+        return toResponse(restaurantRepository.save(restaurant));
     }
 
-    public void deactivateRestaurantStatus(UUID uuid) {
-        restaurantRepository.findByUuid(uuid).ifPresent(re -> {
+    public void deactivateRestaurantStatus(UUID restId) {
+        restaurantRepository.findByUuid(restId).ifPresent(re -> {
             re.setStatus(RestaurantStatus.CLOSE);
             restaurantRepository.save(re);
         });
@@ -60,8 +59,8 @@ public class RestaurantService {
 
 
     @Transactional
-    public UUID addToMenu(UUID uuid, MenuDTO menu) {
-        RestaurantEntity restaurant = restaurantRepository.findByUuid(uuid)
+    public UUID addToMenu(UUID restId, MenuDTO menu) {
+        RestaurantEntity restaurant = restaurantRepository.findByUuid(restId)
                 .orElseThrow(() -> new EntityNotFoundException("Restaurant not found"));
 
         MenuEntity menuEntity = MenuEntity.fromRequest(menu);
@@ -73,8 +72,8 @@ public class RestaurantService {
 
 
     @Transactional
-    public ResponseEntity<UUID> updateMenu(UUID dishId, MenuDTO dto) {
-        java.util.Optional<MenuEntity> menuOpt = menuRepository.findByUuid(dishId);
+    public ResponseEntity<UUID> updateMenu(UUID menuId, MenuDTO dto) {
+        java.util.Optional<MenuEntity> menuOpt = menuRepository.findByUuid(menuId);
 
         if (menuOpt.isPresent()) {
             MenuEntity menu = menuOpt.get();
@@ -133,5 +132,28 @@ public class RestaurantService {
         if (!cond.test(req)) {
             throw new IllegalArgumentException(message);
         }
+    }
+
+    public static RestaurantResponse toResponse(RestaurantEntity re) {
+        return RestaurantResponse.builder()
+                .name(re.getName())
+                .phone(re.getPhone())
+                .address(re.getAddress())
+                .uuid(re.getUuid())
+                .email(re.getEmail())
+                .kitchen(re.getKitchen())
+                .rating(re.getRating())
+                .build();
+    }
+
+    public static MenuDTO toMenuDTO(MenuEntity de) {
+        return MenuDTO.builder()
+                .name(de.getName())
+                .size(de.getSize())
+                .price(de.getPrice())
+                .cookingTime(de.getCookingTime())
+                .restId(de.getRestaurant().getUuid())
+                .uuid(de.getUuid())
+                .build();
     }
 }

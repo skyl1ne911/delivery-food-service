@@ -5,7 +5,6 @@ import com.project.deliveryfood.dto.MenuDTO;
 import com.project.deliveryfood.dto.RestaurantRequest;
 import com.project.deliveryfood.dto.RestaurantResponse;
 import com.project.deliveryfood.entities.RestaurantEntity;
-import com.project.deliveryfood.mapper.RestaurantMapper;
 import com.project.deliveryfood.repository.RestaurantRepository;
 import com.project.deliveryfood.services.RestaurantService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -45,7 +44,7 @@ public class RestaurantController {
     })
     @PostMapping("/create")
     public ResponseEntity<UUID> create(@RequestBody RestaurantRequest restaurantRequest) {
-        return ResponseEntity.status(201).body(RestaurantMapper.toResponse(restaurantService.create(restaurantRequest)).getUuid());
+        return ResponseEntity.status(201).body(RestaurantService.toResponse(restaurantService.create(restaurantRequest)).getUuid());
     }
 
     @Operation(summary = "filter", description = "filter restaurants by kitchens and ratings")
@@ -55,23 +54,23 @@ public class RestaurantController {
     }
 
     @Operation(summary = "update", description = "Update data of restaurants")
-    @PutMapping("/update/{id}")
-    public ResponseEntity<RestaurantResponse> update(@PathVariable UUID id, @RequestBody RestaurantRequest restaurantRequest) {
-        return ResponseEntity.ok().body(restaurantService.updateRestaurant(id, restaurantRequest));
+    @PutMapping("/update/{restId}")
+    public ResponseEntity<RestaurantResponse> update(@PathVariable UUID restId, @RequestBody RestaurantRequest restaurantRequest) {
+        return ResponseEntity.ok().body(restaurantService.updateRestaurant(restId, restaurantRequest));
     }
 
     @Operation(summary = "delete", description = "Update status of restaurants to INACTIVE")
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        restaurantService.deactivateRestaurantStatus(id);
+    @DeleteMapping("/delete/{restId}")
+    public ResponseEntity<Void> delete(@PathVariable UUID restId) {
+        restaurantService.deactivateRestaurantStatus(restId);
         return ResponseEntity.status(204).build();
     }
 
     @Operation(summary = "get rest", description = "Get all the information about the restaurant")
-    @GetMapping("/get/{id}")
-    public ResponseEntity<RestaurantResponse> getRestaurant(@PathVariable UUID id) {
-        return restaurantRepository.findByUuid(id)
-                .map(re -> ResponseEntity.ok().body(RestaurantMapper.toResponse(re)))
+    @GetMapping("/get/{restId}")
+    public ResponseEntity<RestaurantResponse> getRestaurant(@PathVariable UUID restId) {
+        return restaurantRepository.findByUuid(restId)
+                .map(re -> ResponseEntity.ok().body(RestaurantService.toResponse(re)))
                 .orElse(ResponseEntity.status(400).build());
     }
 
@@ -79,37 +78,37 @@ public class RestaurantController {
 
     // Dish Section
     @Operation(summary = "add dish", description = "Add dish to menu")
-    @PostMapping("/{id}/menu")
-    public ResponseEntity<UUID> addToMenu(@PathVariable UUID id, @RequestBody MenuDTO dto) {
-        return ResponseEntity.status(201).body(restaurantService.addToMenu(id, dto));
+    @PostMapping("/{restId}/menu")
+    public ResponseEntity<UUID> addToMenu(@PathVariable UUID restId, @RequestBody MenuDTO dto) {
+        return ResponseEntity.status(201).body(restaurantService.addToMenu(restId, dto));
     }
 
     @Operation(summary = "get all", description = "Get all dish by UUID")
-    @GetMapping("/{id}/menu/get-all")
-    public List<MenuDTO> getAll(@PathVariable UUID id) {
-        return restaurantRepository.findByUuid(id)
-                .map(re -> re.getPositions().stream().map(RestaurantMapper::toDishDto).toList())
+    @GetMapping("/{restId}/menu/get-all")
+    public List<MenuDTO> getAll(@PathVariable UUID restId) {
+        return restaurantRepository.findByUuid(restId)
+                .map(re -> re.getPositions().stream().map(RestaurantService::toMenuDTO).toList())
                 .orElseThrow(() -> new EntityNotFoundException("restaurant not found"));
     }
 
 
-    @Operation(summary = "update dish", description = "Update dish if exists by UUID or add")
+    @Operation(summary = "update menu", description = "Update dish if exists by UUID or add")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Added new dish", content = @Content(schema = @Schema(implementation = UUID.class))),
             @ApiResponse(responseCode = "204", description = "Updated dish", content = @Content(schema = @Schema(implementation = UUID.class)))
     })
-    @PutMapping("/menu/{id}/update")
-    public ResponseEntity<UUID> updateMenu(@PathVariable UUID id, @RequestBody MenuDTO dto) {
-        return restaurantService.updateMenu(id, dto);
+    @PutMapping("/menu/{menuId}/update")
+    public ResponseEntity<UUID> updateMenu(@PathVariable UUID menuId, @RequestBody MenuDTO dto) {
+        return restaurantService.updateMenu(menuId, dto);
     }
 
     @Operation(summary = "available", description = "Change available to dish")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "changed available")
     })
-    @PatchMapping("/{id}/menu/availability")
-    public ResponseEntity<Void> changeDishAvailability(@PathVariable UUID id, @RequestParam boolean available) {
-        restaurantService.menuAvailable(id, available);
+    @PatchMapping("/{menuId}/menu/availability")
+    public ResponseEntity<Void> changeMenuAvailability(@PathVariable UUID menuId, @RequestParam boolean available) {
+        restaurantService.menuAvailable(menuId, available);
         return ResponseEntity.status(204).build();
     }
 
@@ -127,12 +126,6 @@ public class RestaurantController {
     @PostMapping("/menu/add/category/{id}")
     public ResponseEntity<UUID> addSubItem(@PathVariable UUID id, @RequestBody MenuDTO menuDTO) {
         return ResponseEntity.status(201).body(restaurantService.addSubMenu(id, menuDTO));
-    }
-
-    // TODO: delete end-point
-    @GetMapping("/get-all")
-    public List<RestaurantEntity> getAllRestaurants() {
-        return restaurantRepository.findAll();
     }
 
 }
