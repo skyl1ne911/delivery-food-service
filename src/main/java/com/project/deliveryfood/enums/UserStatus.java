@@ -2,5 +2,7 @@ package com.project.deliveryfood.enums;
 
 public enum UserStatus {
     ACTIVE,
-    INACTIVE
+    INACTIVE,
+    ONLINE,
+    OFFLINE
 }

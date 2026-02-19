@@ -20,9 +20,7 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
     boolean existsByEmail(String email);
 
-    @Query("SELECT u FROM UserEntity u WHERE u.uuid = :uuid AND u.status = UserStatus.ACTIVE")
     Optional<UserEntity> findByUuid(@Param("uuid") UUID uuid);
-
 
     @EntityGraph(attributePaths = {"orders"})
     Optional<UserEntity> findWithOrdersByUuid(@Param("uuid") UUID uuid);
