@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 
+@MappedSuperclass
 @Data
 @NoArgsConstructor
 @SuperBuilder
@@ -20,8 +21,8 @@ public abstract class UserData {
     protected String username;
     protected String avatar;
     protected String password;
-    protected Instant updatedAt;
     protected BigDecimal balance;
+    protected Instant updatedAt;
 
     @Enumerated(EnumType.STRING)
     protected Role role;

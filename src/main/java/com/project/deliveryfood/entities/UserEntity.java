@@ -1,6 +1,7 @@
 package com.project.deliveryfood.entities;
 
 
+import com.project.deliveryfood.dto.UserRequest;
 import com.project.deliveryfood.entities.contracts.BaseEntity;
 import com.project.deliveryfood.enums.Role;
 import com.project.deliveryfood.enums.UserStatus;
@@ -27,12 +28,14 @@ import java.util.List;
 @Filter(name = "activeUserFilter", condition = "status = 'ACTIVE'")
 public class UserEntity extends BaseEntity {
 
-    @Column(name = "registered", updatable = false)
-    private Instant createdAt;
 
-    
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private CartEntity cart;
+
+
+    @OneToOne(mappedBy = "main", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private CourierEntity courier;
+
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     List<OrderEntity> orders = new ArrayList<>();
@@ -43,19 +46,14 @@ public class UserEntity extends BaseEntity {
     List<UserSnapshotEntity> snapshots = new ArrayList<>();
 
 
+    @Override
     @PrePersist
     protected void onCreate() {
-        this.createdAt = Instant.now();
+        super.onCreate();
         this.role = Role.USER;
         this.status = UserStatus.ACTIVE;
-        this.version = 0;
     }
 
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedAt = Instant.now();
-        this.version++;
-    }
 
     @Override
     public UserSnapshotEntity makeSnapshot() {
@@ -75,5 +73,11 @@ public class UserEntity extends BaseEntity {
         this.snapshots.add(snapshot);
         snapshot.setParent(this);
     }
-    
+
+    public void update(UserRequest newUser) {
+        this.setAvatar(newUser.getAvatar());
+        this.setEmail(newUser.getEmail());
+        this.setPassword(newUser.getPassword());
+        this.setUsername(newUser.getUsername());
+    }
 }
