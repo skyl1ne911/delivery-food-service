@@ -6,7 +6,6 @@ import com.project.deliveryfood.dto.UserResponse;
 import com.project.deliveryfood.dto.UserRequest;
 import com.project.deliveryfood.entities.UserSnapshotEntity;
 import com.project.deliveryfood.enums.Role;
-import com.project.deliveryfood.mapper.UserMapper;
 import com.project.deliveryfood.services.UserService;
 import com.project.deliveryfood.repository.UserRepository;
 import com.project.deliveryfood.entities.UserEntity;
@@ -43,44 +42,46 @@ public class UserController {
         return ResponseEntity.status(201).body(userService.create(userRegister));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> getUser(@PathVariable UUID id) {
-        return userService.findByUUID(id).map(u -> ResponseEntity.ok().body(u))
+    @GetMapping("/{userId}")
+    public ResponseEntity<UserResponse> getUser(@PathVariable UUID userId) {
+        return userService.findByUUID(userId).map(u -> ResponseEntity.ok().body(u))
                 .orElseGet(() -> ResponseEntity.badRequest().body(null));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Void> update(@PathVariable UUID id, @RequestBody UserRequest userRequest) {
-        userService.update(id, userRequest);
+    @PutMapping("/{userId}")
+    public ResponseEntity<Void> update(@PathVariable UUID userId, @RequestBody UserRequest userRequest) {
+        userService.update(userId, userRequest);
         return ResponseEntity.status(204).build();
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        userService.delete(id);
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> delete(@PathVariable UUID userId) {
+        userService.delete(userId);
         return ResponseEntity.status(204).build();
     }
 
 
+
+    // TODO: delete
     @GetMapping("/")
     public List<UserEntity> getAll() {
         return userRepository.findAll().stream().toList();
     }
 
-    @GetMapping("/snapshot/{id}")
-    public List<UserSnapshotEntity> getSnapshots(@PathVariable UUID id) {
-        return userRepository.findByUuid(id).map(UserEntity::getSnapshots).orElse(null);
+    @GetMapping("/snapshot/{userId}")
+    public List<UserSnapshotEntity> getSnapshots(@PathVariable UUID userId) {
+        return userRepository.findByUuid(userId).map(UserEntity::getSnapshots).orElse(null);
     }
 
-    @GetMapping("/snapshots/{id}")
-    public List<UserSnapshotEntity> getAllSnap(@PathVariable UUID id) {
-        return userRepository.findByUuidAllSnapshots(id).map(UserEntity::getSnapshots)
+    @GetMapping("/snapshots/{userId}")
+    public List<UserSnapshotEntity> getAllSnap(@PathVariable UUID userId) {
+        return userRepository.findByUuidAllSnapshots(userId).map(UserEntity::getSnapshots)
                 .orElse(null);
     }
 
-    @GetMapping("/filter-role")
+    @GetMapping("/filter/role")
     public List<UserResponse> getAllByRole(@RequestParam Role role) {
-        return userRepository.findAllByRole(role).stream().map(UserMapper::toResponse).toList();
+        return userRepository.findAllByRole(role).stream().map(UserService::toResponse).toList();
     }
 
 
