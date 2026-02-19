@@ -40,17 +40,17 @@ public class CartController {
         return ResponseEntity.status(201).build();
     }
 
-    @DeleteMapping("/items/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id, @RequestParam UUID userId) {
-        cartService.delete(userId, id);
+    @DeleteMapping("/items/{menuId}")
+    public ResponseEntity<Void> delete(@PathVariable UUID menuId, @RequestParam UUID userId) {
+        cartService.delete(userId, menuId);
         return ResponseEntity.status(204).build();
     }
 
 
-    @PutMapping("/items/{id}")
-    public ResponseEntity<CartResponse> more(@PathVariable UUID id, @RequestParam UUID userId, @RequestParam int value) {
+    @PutMapping("/items/{menuId}")
+    public ResponseEntity<CartResponse> more(@PathVariable UUID menuId, @RequestParam UUID userId, @RequestParam int value) {
         if (value < 1) throw new IllegalArgumentException("Value should be greater than 0");
-        return ResponseEntity.status(204).body(cartService.put(userId, id, value));
+        return ResponseEntity.status(204).body(cartService.put(userId, menuId, value));
     }
 
     @GetMapping("/items")
