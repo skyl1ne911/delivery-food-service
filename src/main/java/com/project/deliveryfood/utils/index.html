@@ -1,0 +1,86 @@
+
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>STOMP Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; line-height: 1.6; }
+        #status { font-weight: bold; margin-bottom: 10px; }
+        .connected { color: green; }
+        .disconnected { color: red; }
+        #log { background: #f4f4f4; padding: 10px; border: 1px solid #ddd; height: 200px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+<h2>Тест GPS Локации</h2>
+<div id="status">Статус: <span class="disconnected" id="status-text">Отключено</span></div>
+
+<button onclick="sendLocation()">Отправить запрос (SEND)</button>
+
+<h3>Лог сообщений:</h3>
+<div id="log"></div>
+
+<script>
+    const statusText = document.getElementById('status-text');
+    const logDiv = document.getElementById('log');
+
+    function addLog(msg) {
+        const entry = document.createElement('div');
+        entry.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        logDiv.prepend(entry);
+    }
+
+    // Настройка клиента
+    const client = new StompJs.Client({
+        brokerURL: 'ws://localhost:8088/ws-delivery/websocket',
+        reconnectDelay: 5000,
+        heartbeatIncoming: 4000,
+        heartbeatOutgoing: 4000,
+    });
+
+    // Событие при подключении
+    client.onConnect = (frame) => {
+        statusText.textContent = "Подключено";
+        statusText.className = "connected";
+        addLog("✅ Соединение установлено!");
+
+        // ПОДПИСКА на топик
+        client.subscribe('/topic/courier-location', (message) => {
+            addLog("📩 ОТВЕТ ОТ СЕРВЕРА: " + message.body);
+            console.log('Данные:', JSON.parse(message.body));
+        });
+    };
+
+    // Событие при ошибке
+    client.onStompError = (frame) => {
+        addLog("❌ Ошибка: " + frame.headers['message']);
+    };
+
+    client.onWebSocketClose = () => {
+        statusText.textContent = "Отключено";
+        statusText.className = "disconnected";
+        addLog("🔌 Соединение закрыто");
+    };
+
+    // Функция отправки
+    function sendLocation() {
+        if (client.connected) {
+            client.publish({
+                destination: '/api/courier/location',
+                body: JSON.stringify({ lat: 0, lon: 0 }) // Передаем пустые данные
+            });
+            addLog("📤 Запрос отправлен на /api/courier/location");
+        } else {
+            addLog("⚠️ Нет подключения!");
+        }
+    }
+
+    // Запуск
+    client.activate();
+</script>
+</body>
+</html>
